@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import axios from 'axios';
 import toast, { Toaster } from 'react-hot-toast';
 import { ChevronDown, User, Phone, Mail, CreditCard, MapPin, IndianRupee } from 'lucide-react';
 
@@ -151,53 +150,37 @@ const LeadForm: React.FC = () => {
     }
 
     setIsSubmitting(true);
-
+    
     try {
-      const response = await axios.post('http://localhost:3001/api/leads', {
-        fullName: formData.fullName.trim(),
-        mobileNumber: formData.mobileNumber,
-        email: formData.email.toLowerCase(),
-        pancardNumber: formData.pancardNumber.toUpperCase(),
-        aadharNumber: formData.aadharNumber,
-        areaPincode: formData.areaPincode,
-        requirementType: formData.requirementType,
-        monthlyIncome: parseFloat(formData.monthlyIncome),
-        sourceOfIncome: formData.sourceOfIncome,
-        loanAmount: parseFloat(formData.loanAmount),
-        leadType: formData.leadType,
-        referralCode: formData.referralCode || null,
-        privacyPolicy: formData.privacyPolicy,
-        notificationsOptIn: formData.notificationsOptIn
-      });
+      // Simulate API call delay
+      await new Promise(resolve => setTimeout(resolve, 500));
 
-      if (response.data.success) {
-        setShowSuccessDialog(true);
-        // Reset form
-        setFormData({
-          fullName: '',
-          mobileNumber: '',
-          email: '',
-          pancardNumber: '',
-          aadharNumber: '',
-          areaPincode: '',
-          requirementType: '',
-          monthlyIncome: '',
-          sourceOfIncome: '',
-          loanAmount: '',
-          leadType: '',
-          referralCode: '',
-          privacyPolicy: false,
-          notificationsOptIn: false,
-        });
-        setErrors({});
-      }
+      // Show success dialog
+      setShowSuccessDialog(true);
+      
+      // Reset form
+      setFormData({
+        fullName: '',
+        mobileNumber: '',
+        email: '',
+        pancardNumber: '',
+        aadharNumber: '',
+        areaPincode: '',
+        requirementType: '',
+        monthlyIncome: '',
+        sourceOfIncome: '',
+        loanAmount: '',
+        leadType: '',
+        referralCode: '',
+        privacyPolicy: false,
+        notificationsOptIn: false,
+      });
+      setErrors({});
     } catch (error: any) {
       console.error('Submit error:', error);
       
-      if (error.response?.data?.errors) {
-        toast.error(error.response.data.errors[0]);
-      } else if (error.response?.data?.message) {
-        toast.error(error.response.data.message);
+      if (error.message) {
+        toast.error(error.message);
       } else {
         toast.error('Failed to submit lead. Please try again.');
       }
