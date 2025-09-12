@@ -17,22 +17,17 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 
-// Database connection
-const dbConfig = {
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  port: process.env.DB_PORT
-};
+// Supabase connection
+import { createClient } from '@supabase/supabase-js';
 
-// Create database connection pool
-const pool = mysql.createPool({
-  ...dbConfig,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
-});
+const supabaseUrl = process.env.VITE_SUPABASE_URL;
+const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error('Missing Supabase environment variables');
+}
+
+const supabase = createClient(supabaseUrl, supabaseKey);
 
 // Initialize database and table
 async function initializeDatabase() {
@@ -73,77 +68,33 @@ async function initializeDatabase() {
   }
 }
 
-// Validation middleware
+
+
+// Validation middleware for leads
 const validateLead = (req, res, next) => {
   const {
-    fullName,
+    customerName,
     mobileNumber,
-    email,
-    pancardNumber,
-    aadharNumber,
-    areaPincode,
-    requirementType,
-    monthlyIncome,
-    sourceOfIncome,
-    loanAmount,
-    leadType,
-    privacyPolicy,
-    notificationsOptIn
+    product,
+    loanAmount
   } = req.body;
 
   const errors = [];
 
-  // Required field validation
-  if (!fullName || fullName.trim().length < 2) {
-    errors.push('Full name is required and must be at least 2 characters');
+  if (!customerName || customerName.trim().length < 2) {
+    errors.push('Customer name is required and must be at least 2 characters');
   }
 
   if (!mobileNumber || !/^[6-9]\d{9}$/.test(mobileNumber)) {
     errors.push('Mobile number must be a valid 10-digit Indian number');
   }
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.push('Valid email address is required');
-  }
-
-  if (!pancardNumber || !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(pancardNumber)) {
-    errors.push('Valid PAN card number is required (ABCDE1234F format)');
-  }
-
-  if (!aadharNumber || !/^\d{12}$/.test(aadharNumber)) {
-    errors.push('Valid 12-digit Aadhar number is required');
-  }
-
-  if (!areaPincode || !/^\d{6}$/.test(areaPincode)) {
-    errors.push('Valid 6-digit pincode is required');
-  }
-
-  if (!requirementType) {
-    errors.push('Requirement type is required');
-  }
-
-  if (!monthlyIncome || monthlyIncome <= 0) {
-    errors.push('Monthly income must be a positive number');
-  }
-
-  if (!sourceOfIncome) {
-    errors.push('Source of income is required');
+  if (!product) {
+    errors.push('Product type is required');
   }
 
   if (!loanAmount || loanAmount <= 0) {
     errors.push('Loan amount must be a positive number');
-  }
-
-  if (!leadType) {
-    errors.push('Lead type is required');
-  }
-
-  if (!privacyPolicy) {
-    errors.push('You must accept the Privacy Policy and Terms & Conditions');
-  }
-
-  if (!notificationsOptIn) {
-    errors.push('You must agree to receive calls and notifications');
   }
 
   if (errors.length > 0) {
@@ -157,72 +108,138 @@ const validateLead = (req, res, next) => {
   next();
 };
 
-// POST /api/leads endpoint
+// POST /api/leads - Create new lead
 app.post('/api/leads', validateLead, async (req, res) => {
   try {
-    const {
-      fullName,
-      mobileNumber,
-      email,
-      pancardNumber,
-      aadharNumber,
-      areaPincode,
-      requirementType,
-      monthlyIncome,
-      sourceOfIncome,
-      loanAmount,
-      leadType,
-      referralCode,
-      privacyPolicy,
-      notificationsOptIn
-    } = req.body;
+    const { data, error } = await supabase
+      .from('leads')
+      .insert({
+        customer_name: req.body.customerName.trim(),
+        mobile_number: req.body.mobileNumber,
+        product: req.body.product,
+        loan_amount: req.body.loanAmount,
+        email: req.body.email?.toLowerCase(),
+        pancard_number: req.body.pancardNumber?.toUpperCase(),
+        aadhar_number: req.body.aadharNumber,
+        area_pincode: req.body.areaPincode,
+        monthly_income: req.body.monthlyIncome,
+        source_of_income: req.body.sourceOfIncome,
+        lead_type: req.body.leadType,
+        lead_status: 'New',
+        referral_code: req.body.referralCode
+      })
+      .select()
+      .single();
 
-    const insertQuery = `
-      INSERT INTO leads (
-        full_name, mobile_number, email, pancard_number, aadhar_number,
-        area_pincode, requirement_type, monthly_income, source_of_income,
-        loan_amount, lead_type, referral_code, privacy_policy, notifications_opt_in
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `;
-
-    const values = [
-      fullName.trim(),
-      mobileNumber,
-      email.toLowerCase(),
-      pancardNumber.toUpperCase(),
-      aadharNumber,
-      areaPincode,
-      requirementType,
-      monthlyIncome,
-      sourceOfIncome,
-      loanAmount,
-      leadType,
-      referralCode || null,
-      privacyPolicy,
-      notificationsOptIn
-    ];
-
-    const [result] = await pool.execute(insertQuery, values);
+    if (error) throw error;
 
     res.status(201).json({
       success: true,
       message: 'Lead added successfully',
-      leadId: result.insertId
+      lead: {
+        customerName: data.customer_name,
+        mobileNumber: data.mobile_number,
+        leadId: data.lead_id,
+        product: data.product,
+        loanAmount: data.loan_amount,
+        leadStatus: data.lead_status
+      }
     });
 
   } catch (error) {
-    console.error('Database error:', error);
+    console.error('Error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to create lead'
+    });
+  }
+});
+
+// GET /api/leads/:id - Get lead by ID
+app.get('/api/leads/:id', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('leads')
+      .select('*')
+      .eq('lead_id', req.params.id)
+      .single();
+
+    if (error) throw error;
     
-    if (error.code === 'ER_DUP_ENTRY') {
-      return res.status(409).json({
+    if (!data) {
+      return res.status(404).json({
         success: false,
-        message: 'Lead with this email or mobile number already exists'
+        message: 'Lead not found'
       });
     }
 
+    res.json({
+      success: true,
+      lead: {
+        customerName: data.customer_name,
+        mobileNumber: data.mobile_number,
+        leadId: data.lead_id,
+        product: data.product,
+        loanAmount: data.loan_amount,
+        leadStatus: data.lead_status
+      }
+    });
+
+  } catch (error) {
+    console.error('Error:', error);
     res.status(500).json({
       success: false,
-      message: 'Internal server error. Please try again later.'
+      message: 'Failed to retrieve lead'
+    });
+  }
+});
+
+// PUT /api/leads/:id/status - Update lead status
+app.put('/api/leads/:id/status', async (req, res) => {
+  try {
+    const { status } = req.body;
+    
+    if (!status) {
+      return res.status(400).json({
+        success: false,
+        message: 'Status is required'
+      });
+    }
+
+    const { data, error } = await supabase
+      .from('leads')
+      .update({ lead_status: status, updated_at: new Date().toISOString() })
+      .eq('lead_id', req.params.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    if (!data) {
+      return res.status(404).json({
+        success: false,
+        message: 'Lead not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Lead status updated successfully',
+      lead: {
+        customerName: data.customer_name,
+        mobileNumber: data.mobile_number,
+        leadId: data.lead_id,
+        product: data.product,
+        loanAmount: data.loan_amount,
+        leadStatus: data.lead_status
+      }
+    });
+
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to update lead status'
     });
   }
 });

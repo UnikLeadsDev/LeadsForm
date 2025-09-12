@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import { ChevronDown, User, Phone, Mail, CreditCard, MapPin, IndianRupee } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 
 interface FormData {
   fullName: string;
@@ -152,8 +153,28 @@ const LeadForm: React.FC = () => {
     setIsSubmitting(true);
     
     try {
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 500));
+      const { data, error } = await supabase
+        .from('leads')
+        .insert([{
+          full_name: formData.fullName.trim(),
+          mobile_number: formData.mobileNumber,
+          email: formData.email.toLowerCase(),
+          pancard_number: formData.pancardNumber.toUpperCase(),
+          aadhar_number: formData.aadharNumber,
+          area_pincode: formData.areaPincode,
+          requirement_type: formData.requirementType,
+          monthly_income: parseFloat(formData.monthlyIncome),
+          source_of_income: formData.sourceOfIncome,
+          loan_amount: parseFloat(formData.loanAmount),
+          lead_type: formData.leadType,
+          referral_code: formData.referralCode || null,
+          privacy_policy: formData.privacyPolicy,
+          notifications_opt_in: formData.notificationsOptIn
+        }])
+        .select()
+        .single();
+
+      if (error) throw error;
 
       // Show success dialog
       setShowSuccessDialog(true);
@@ -176,6 +197,8 @@ const LeadForm: React.FC = () => {
         notificationsOptIn: false,
       });
       setErrors({});
+      
+      console.log('Lead submitted successfully:', data);
     } catch (error: any) {
       console.error('Submit error:', error);
       
