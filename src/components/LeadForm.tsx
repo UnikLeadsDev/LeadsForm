@@ -261,7 +261,7 @@ const LeadForm: React.FC = () => {
                     value={formData.mobileNumber}
                     onChange={handleInputChange}
                     maxLength={10}
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                    className={`w-full pl-11 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-xs ${
                       errors.mobileNumber ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -281,7 +281,7 @@ const LeadForm: React.FC = () => {
                     placeholder="Email ID"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                    className={`w-full pl-11 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-xs ${
                       errors.email ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -303,7 +303,7 @@ const LeadForm: React.FC = () => {
                     onChange={handleInputChange}
                     maxLength={10}
                     style={{ textTransform: 'uppercase' }}
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                    className={`w-full pl-11 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-xs ${
                       errors.pancardNumber ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -324,7 +324,7 @@ const LeadForm: React.FC = () => {
                     value={formData.aadharNumber}
                     onChange={handleInputChange}
                     maxLength={12}
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                    className={`w-full pl-11 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-xs ${
                       errors.aadharNumber ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -345,7 +345,7 @@ const LeadForm: React.FC = () => {
                     value={formData.areaPincode}
                     onChange={handleInputChange}
                     maxLength={6}
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                    className={`w-full pl-11 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-xs ${
                       errors.areaPincode ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -362,7 +362,7 @@ const LeadForm: React.FC = () => {
                     name="requirementType"
                     value={formData.requirementType}
                     onChange={handleInputChange}
-                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none ${
+                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none text-xs ${
                       errors.requirementType ? 'border-red-500' : 'border-gray-300'
                     } ${!formData.requirementType ? 'text-gray-500' : ''}`}
                   >
@@ -390,7 +390,7 @@ const LeadForm: React.FC = () => {
                     onChange={handleInputChange}
                     min="0"
                     step="0.01"
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                    className={`w-full pl-11 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-xs ${
                       errors.monthlyIncome ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -407,7 +407,7 @@ const LeadForm: React.FC = () => {
                     name="sourceOfIncome"
                     value={formData.sourceOfIncome}
                     onChange={handleInputChange}
-                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none ${
+                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none text-xs ${
                       errors.sourceOfIncome ? 'border-red-500' : 'border-gray-300'
                     } ${!formData.sourceOfIncome ? 'text-gray-500' : ''}`}
                   >
@@ -435,7 +435,7 @@ const LeadForm: React.FC = () => {
                     onChange={handleInputChange}
                     min="0"
                     step="0.01"
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                    className={`w-full pl-11 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-xs ${
                       errors.loanAmount ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
@@ -452,7 +452,7 @@ const LeadForm: React.FC = () => {
                     name="leadType"
                     value={formData.leadType}
                     onChange={handleInputChange}
-                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none ${
+                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none text-xs ${
                       errors.leadType ? 'border-red-500' : 'border-gray-300'
                     } ${!formData.leadType ? 'text-gray-500' : ''}`}
                   >
@@ -476,7 +476,7 @@ const LeadForm: React.FC = () => {
                   placeholder="Add Referral Code"
                   value={formData.referralCode}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-xs"
                 />
               </div>
 
