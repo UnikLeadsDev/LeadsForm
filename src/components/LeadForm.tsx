@@ -12,8 +12,7 @@ interface FormData {
   areaPincode: string;
   requirementType: string;
   monthlyIncome: string;
-  sourceOfIncome: string;
-  loanAmount: string;
+  sourceOfIncome: string;                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-xs"  loanAmount: string;
   leadType: string;
   referralCode: string;
   privacyPolicy: boolean;
@@ -219,13 +218,13 @@ const LeadForm: React.FC = () => {
       <div className="max-w-2xl mx-auto">
         <div className="bg-white rounded-xl shadow-lg overflow-hidden">
           {/* Header */}
-          <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6">
-            <h1 className="text-2xl font-bold">Add New Lead Details</h1>
+          <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4">
+            <h1 className="text-xl font-bold">Add New Lead Details</h1>
           </div>
 
           {/* Form */}
           <div className="p-6">
-            <p className="text-gray-600 text-sm font-medium mb-6 uppercase tracking-wide">
+            <p className="text-gray-600 text-xs font-medium mb-4 uppercase tracking-wide">
               FILL-UP THE LEAD DETAILS
             </p>
 
@@ -233,27 +232,27 @@ const LeadForm: React.FC = () => {
               {/* Full Name */}
               <div>
                 <div className="relative">
-                  <User className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                  <User className="absolute left-3 top-2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     name="fullName"
                     placeholder="Full Name"
                     value={formData.fullName}
                     onChange={handleInputChange}
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm ${
+                    className={`w-full pl-11 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-xs ${
                       errors.fullName ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
                 </div>
                 {errors.fullName && (
-                  <p className="text-red-500 text-sm mt-1">{errors.fullName}</p>
+                  <p className="text-red-500 text-xs mt-1">{errors.fullName}</p>
                 )}
               </div>
 
               {/* Mobile Number */}
               <div>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                  <Phone className="absolute left-3 top-2 h-4 w-4 text-gray-400" />
                   <input
                     type="tel"
                     name="mobileNumber"
@@ -274,7 +273,7 @@ const LeadForm: React.FC = () => {
               {/* Email ID */}
               <div>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                  <Mail className="absolute left-3 top-2 h-4 w-4 text-gray-400" />
                   <input
                     type="email"
                     name="email"
@@ -294,7 +293,7 @@ const LeadForm: React.FC = () => {
               {/* Pancard Number */}
               <div>
                 <div className="relative">
-                  <CreditCard className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                  <CreditCard className="absolute left-3 top-2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     name="pancardNumber"
@@ -316,7 +315,7 @@ const LeadForm: React.FC = () => {
               {/* Aadhar Number */}
               <div>
                 <div className="relative">
-                  <CreditCard className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                  <CreditCard className="absolute left-3 top-2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     name="aadharNumber"
@@ -337,7 +336,7 @@ const LeadForm: React.FC = () => {
               {/* Area Pincode */}
               <div>
                 <div className="relative">
-                  <MapPin className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                  <MapPin className="absolute left-3 top-2 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
                     name="areaPincode"
@@ -381,7 +380,7 @@ const LeadForm: React.FC = () => {
               {/* Monthly in Hand Income */}
               <div>
                 <div className="relative">
-                  <IndianRupee className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                  <IndianRupee className="absolute left-3 top-2 h-4 w-4 text-gray-400" />
                   <input
                     type="number"
                     name="monthlyIncome"
@@ -426,7 +425,7 @@ const LeadForm: React.FC = () => {
               {/* Required Loan Amount */}
               <div>
                 <div className="relative">
-                  <IndianRupee className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                  <IndianRupee className="absolute left-3 top-2 h-4 w-4 text-gray-400" />
                   <input
                     type="number"
                     name="loanAmount"
@@ -491,7 +490,7 @@ const LeadForm: React.FC = () => {
                       onChange={handleInputChange}
                       className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
-                    <span className="text-sm text-gray-700">
+                    <span className="text-xs text-gray-700">
                       I have read the{' '}
                       <a href="#" className="text-blue-600 hover:underline">
                         Privacy Policy
@@ -517,7 +516,7 @@ const LeadForm: React.FC = () => {
                       onChange={handleInputChange}
                       className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
-                    <span className="text-sm text-gray-700">
+                    <span className="text-xs text-gray-700">
                       I Agree to get Call & Notification on SMS, Email for next Application Process.
                     </span>
                   </label>
@@ -532,7 +531,7 @@ const LeadForm: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium text-base hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg font-medium text-sm hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? 'SUBMITTING...' : 'SUBMIT'}
                 </button>
@@ -563,10 +562,10 @@ const LeadForm: React.FC = () => {
                 </svg>
               </div>
             </div>
-            <h2 className="text-2xl font-semibold mb-2">Your Lead has been</h2>
-            <p className="text-xl text-green-500 font-semibold mb-2">Submitted Successfully</p>
-            <p className="text-lg mb-2">Sit back and Relax</p>
-            <p className="text-gray-500 mb-6">Our associate will get in touch</p>
+            <h2 className="text-lg font-semibold mb-2">Your Lead has been</h2>
+            <p className="text-base text-green-500 font-semibold mb-2">Submitted Successfully</p>
+            <p className="text-sm mb-2">Sit back and Relax</p>
+            <p className="text-xs text-gray-500 mb-6">Our associate will get in touch</p>
             <button
               onClick={() => setShowSuccessDialog(false)}
               className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors"
