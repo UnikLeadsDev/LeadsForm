@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import toast, { Toaster } from 'react-hot-toast';
-import { ChevronDown, User, Phone, Mail, CreditCard, MapPin, DollarSign } from 'lucide-react';
+import { ChevronDown, User, Phone, Mail, CreditCard, MapPin, IndianRupee } from 'lucide-react';
 
 interface FormData {
   fullName: string;
@@ -213,12 +213,12 @@ const LeadForm: React.FC = () => {
         <div className="bg-white rounded-xl shadow-lg overflow-hidden">
           {/* Header */}
           <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6">
-            <h1 className="text-2xl font-bold">Add New Lead Details</h1>
+            <h1 className="text-3xl font-bold">Add New Lead Details</h1>
           </div>
 
           {/* Form */}
           <div className="p-6">
-            <p className="text-gray-600 text-sm font-medium mb-6 uppercase tracking-wide">
+            <p className="text-gray-600 text-base font-medium mb-6 uppercase tracking-wide">
               FILL-UP THE LEAD DETAILS
             </p>
 
@@ -233,13 +233,13 @@ const LeadForm: React.FC = () => {
                     placeholder="Full Name"
                     value={formData.fullName}
                     onChange={handleInputChange}
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-base ${
                       errors.fullName ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
                 </div>
                 {errors.fullName && (
-                  <p className="text-red-500 text-sm mt-1">{errors.fullName}</p>
+                  <p className="text-red-500 text-base mt-1">{errors.fullName}</p>
                 )}
               </div>
 
@@ -374,11 +374,11 @@ const LeadForm: React.FC = () => {
               {/* Monthly in Hand Income */}
               <div>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                  <IndianRupee className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                   <input
                     type="number"
                     name="monthlyIncome"
-                    placeholder="Monthly in Hand Income"
+                    placeholder="Monthly in Hand Income (₹)"
                     value={formData.monthlyIncome}
                     onChange={handleInputChange}
                     min="0"
@@ -419,11 +419,11 @@ const LeadForm: React.FC = () => {
               {/* Required Loan Amount */}
               <div>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                  <IndianRupee className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
                   <input
                     type="number"
                     name="loanAmount"
-                    placeholder="Required Loan Amount"
+                    placeholder="Required Loan Amount (₹)"
                     value={formData.loanAmount}
                     onChange={handleInputChange}
                     min="0"
@@ -484,7 +484,7 @@ const LeadForm: React.FC = () => {
                       onChange={handleInputChange}
                       className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
-                    <span className="text-sm text-gray-700">
+                    <span className="text-base text-gray-700">
                       I have read the{' '}
                       <a href="#" className="text-blue-600 hover:underline">
                         Privacy Policy
@@ -510,7 +510,7 @@ const LeadForm: React.FC = () => {
                       onChange={handleInputChange}
                       className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
-                    <span className="text-sm text-gray-700">
+                    <span className="text-base text-gray-700">
                       I Agree to get Call & Notification on SMS, Email for next Application Process.
                     </span>
                   </label>
@@ -525,7 +525,7 @@ const LeadForm: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium text-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? 'SUBMITTING...' : 'SUBMIT'}
                 </button>
