@@ -13,8 +13,17 @@ dotenv.config({ path: '../.env' });
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+// CORS configuration
+const corsOptions = {
+  origin: ['http://localhost:5173', 'https://graceful-dieffenbachia-1cc1d2.netlify.app'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  optionsSuccessStatus: 200
+};
+
 // Middleware
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Supabase connection
@@ -109,29 +118,69 @@ const validateLead = (req, res, next) => {
 };
 
 // POST /api/leads - Create new lead
-app.post('/api/leads', validateLead, async (req, res) => {
+app.post('/api/leads', async (req, res) => {
   try {
+    // Map old format to new format
+    let leadData = {
+      customer_name: req.body.customerName?.trim() || req.body.fullName?.trim(),
+      mobile_number: req.body.mobileNumber,
+      product: req.body.product || req.body.requirementType,
+      loan_amount: req.body.loanAmount,
+      email: req.body.email?.toLowerCase(),
+      pancard_number: req.body.pancardNumber?.toUpperCase(),
+      aadhar_number: req.body.aadharNumber,
+      area_pincode: req.body.areaPincode,
+      monthly_income: req.body.monthlyIncome,
+      source_of_income: req.body.sourceOfIncome,
+      lead_type: req.body.leadType,
+      lead_status: 'New',
+      referral_code: req.body.referralCode
+    };
+
+    // Validate required fields
+    if (!leadData.customer_name || leadData.customer_name.length < 2) {
+      return res.status(400).json({
+        success: false,
+        message: 'Customer name is required and must be at least 2 characters'
+      });
+    }
+
+    if (!leadData.mobile_number || !/^[6-9]\d{9}$/.test(leadData.mobile_number)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Mobile number must be a valid 10-digit Indian number'
+      });
+    }
+
+    if (!leadData.product) {
+      return res.status(400).json({
+        success: false,
+        message: 'Product/Requirement type is required'
+      });
+    }
+
+    if (!leadData.loan_amount || leadData.loan_amount <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Loan amount must be a positive number'
+      });
+    }
+
     const { data, error } = await supabase
       .from('leads')
-      .insert({
-        customer_name: req.body.customerName.trim(),
-        mobile_number: req.body.mobileNumber,
-        product: req.body.product,
-        loan_amount: req.body.loanAmount,
-        email: req.body.email?.toLowerCase(),
-        pancard_number: req.body.pancardNumber?.toUpperCase(),
-        aadhar_number: req.body.aadharNumber,
-        area_pincode: req.body.areaPincode,
-        monthly_income: req.body.monthlyIncome,
-        source_of_income: req.body.sourceOfIncome,
-        lead_type: req.body.leadType,
-        lead_status: 'New',
-        referral_code: req.body.referralCode
-      })
+      .insert(leadData)
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      console.error('Supabase error:', error);
+      throw error;
+    }
+
+    // Format loan amount as Indian currency string
+    const formattedAmount = new Intl.NumberFormat('en-IN', {
+      maximumFractionDigits: 0
+    }).format(data.loan_amount) + '/-';
 
     res.status(201).json({
       success: true,
@@ -141,16 +190,33 @@ app.post('/api/leads', validateLead, async (req, res) => {
         mobileNumber: data.mobile_number,
         leadId: data.lead_id,
         product: data.product,
-        loanAmount: data.loan_amount,
+        loanAmount: formattedAmount,
         leadStatus: data.lead_status
       }
     });
 
   } catch (error) {
-    console.error('Error:', error);
+    console.error('Error creating lead:', error);
+    
+    // Handle specific Supabase errors
+    if (error.code === '23505') { // Unique violation
+      return res.status(409).json({
+        success: false,
+        message: 'A lead with this mobile number already exists'
+      });
+    }
+    
+    if (error.code === '42P01') { // Undefined table
+      return res.status(500).json({
+        success: false,
+        message: 'Database table not found. Please ensure proper setup.'
+      });
+    }
+
     res.status(500).json({
       success: false,
-      message: 'Failed to create lead'
+      message: 'Failed to create lead. Please try again.',
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });
