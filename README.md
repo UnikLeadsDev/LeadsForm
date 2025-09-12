@@ -1,6 +1,6 @@
 # Lead Management System
 
-A full-stack lead management application built with React, Node.js, Express, and MySQL.
+A React application for lead management built with Supabase and modern web technologies.
 
 ## Features
 
