@@ -44,6 +44,7 @@ const LeadForm: React.FC = () => {
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
   const requirementTypes = [
     'Personal Loan',
@@ -170,7 +171,7 @@ const LeadForm: React.FC = () => {
       });
 
       if (response.data.success) {
-        toast.success('Lead added successfully!');
+        setShowSuccessDialog(true);
         // Reset form
         setFormData({
           fullName: '',
@@ -213,12 +214,12 @@ const LeadForm: React.FC = () => {
         <div className="bg-white rounded-xl shadow-lg overflow-hidden">
           {/* Header */}
           <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6">
-            <h1 className="text-3xl font-bold">Add New Lead Details</h1>
+            <h1 className="text-2xl font-bold">Add New Lead Details</h1>
           </div>
 
           {/* Form */}
           <div className="p-6">
-            <p className="text-gray-600 text-base font-medium mb-6 uppercase tracking-wide">
+            <p className="text-gray-600 text-sm font-medium mb-6 uppercase tracking-wide">
               FILL-UP THE LEAD DETAILS
             </p>
 
@@ -233,13 +234,13 @@ const LeadForm: React.FC = () => {
                     placeholder="Full Name"
                     value={formData.fullName}
                     onChange={handleInputChange}
-                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-base ${
+                    className={`w-full pl-11 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm ${
                       errors.fullName ? 'border-red-500' : 'border-gray-300'
                     }`}
                   />
                 </div>
                 {errors.fullName && (
-                  <p className="text-red-500 text-base mt-1">{errors.fullName}</p>
+                  <p className="text-red-500 text-sm mt-1">{errors.fullName}</p>
                 )}
               </div>
 
@@ -484,7 +485,7 @@ const LeadForm: React.FC = () => {
                       onChange={handleInputChange}
                       className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
-                    <span className="text-base text-gray-700">
+                    <span className="text-sm text-gray-700">
                       I have read the{' '}
                       <a href="#" className="text-blue-600 hover:underline">
                         Privacy Policy
@@ -510,7 +511,7 @@ const LeadForm: React.FC = () => {
                       onChange={handleInputChange}
                       className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
-                    <span className="text-base text-gray-700">
+                    <span className="text-sm text-gray-700">
                       I Agree to get Call & Notification on SMS, Email for next Application Process.
                     </span>
                   </label>
@@ -525,7 +526,7 @@ const LeadForm: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium text-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium text-base hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? 'SUBMITTING...' : 'SUBMIT'}
                 </button>
@@ -534,6 +535,41 @@ const LeadForm: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Success Dialog */}
+      {showSuccessDialog && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-8 max-w-md w-full mx-4 text-center">
+            <div className="mb-6">
+              <div className="w-20 h-20 bg-green-100 rounded-full mx-auto flex items-center justify-center">
+                <svg 
+                  className="w-10 h-10 text-green-500" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round" 
+                    strokeWidth={2} 
+                    d="M5 13l4 4L19 7" 
+                  />
+                </svg>
+              </div>
+            </div>
+            <h2 className="text-2xl font-semibold mb-2">Your Lead has been</h2>
+            <p className="text-xl text-green-500 font-semibold mb-2">Submitted Successfully</p>
+            <p className="text-lg mb-2">Sit back and Relax</p>
+            <p className="text-gray-500 mb-6">Our associate will get in touch</p>
+            <button
+              onClick={() => setShowSuccessDialog(false)}
+              className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
