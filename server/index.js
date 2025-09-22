@@ -1,7 +1,7 @@
 import express from 'express';
-import mysql from 'mysql2/promise';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import { createClient } from '@supabase/supabase-js';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 
@@ -15,7 +15,10 @@ const PORT = process.env.PORT || 3001;
 
 // CORS configuration
 const corsOptions = {
-  origin: ['http://localhost:5173', 'https://graceful-dieffenbachia-1cc1d2.netlify.app'],
+  origin: [
+    'http://localhost:5173',
+    'https://graceful-dieffenbachia-1cc1d2.netlify.app'
+  ],
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true,
@@ -27,8 +30,6 @@ app.use(cors(corsOptions));
 app.use(express.json());
 
 // Supabase connection
-import { createClient } from '@supabase/supabase-js';
-
 const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
 
@@ -38,59 +39,12 @@ if (!supabaseUrl || !supabaseKey) {
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-// Initialize database and table
-async function initializeDatabase() {
-  try {
-    const connection = await pool.getConnection();
-    
-    // Create database if it doesn't exist
-    await connection.execute(`CREATE DATABASE IF NOT EXISTS ${process.env.DB_NAME}`);
-    await connection.execute(`USE ${process.env.DB_NAME}`);
-    
-    // Create leads table
-    const createTableQuery = `
-      CREATE TABLE IF NOT EXISTS leads (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        full_name VARCHAR(100) NOT NULL,
-        mobile_number VARCHAR(15) NOT NULL,
-        email VARCHAR(100) NOT NULL,
-        pancard_number VARCHAR(20) NOT NULL,
-        aadhar_number VARCHAR(20) NOT NULL,
-        area_pincode VARCHAR(10) NOT NULL,
-        requirement_type VARCHAR(50) NOT NULL,
-        monthly_income DECIMAL(10,2) NOT NULL,
-        source_of_income VARCHAR(50) NOT NULL,
-        loan_amount DECIMAL(12,2) NOT NULL,
-        lead_type VARCHAR(20) NOT NULL,
-        referral_code VARCHAR(50),
-        privacy_policy BOOLEAN NOT NULL DEFAULT FALSE,
-        notifications_opt_in BOOLEAN NOT NULL DEFAULT FALSE,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      )
-    `;
-    
-    await connection.execute(createTableQuery);
-    connection.release();
-    console.log('Database and table initialized successfully');
-  } catch (error) {
-    console.error('Database initialization error:', error);
-  }
-}
-
-
-
 // Validation middleware for leads
 const validateLead = (req, res, next) => {
-  const {
-    customerName,
-    mobileNumber,
-    product,
-    loanAmount
-  } = req.body;
-
+  const { full_name, mobileNumber, product, loanAmount } = req.body;
   const errors = [];
 
-  if (!customerName || customerName.trim().length < 2) {
+  if (!full_name || full_name.trim().length < 2) {
     errors.push('Customer name is required and must be at least 2 characters');
   }
 
@@ -118,11 +72,10 @@ const validateLead = (req, res, next) => {
 };
 
 // POST /api/leads - Create new lead
-app.post('/api/leads', async (req, res) => {
+app.post('/api/leads', validateLead, async (req, res) => {
   try {
-    // Map old format to new format
-    let leadData = {
-      customer_name: req.body.customerName?.trim() || req.body.fullName?.trim(),
+    const leadData = {
+      full_name: req.body.full_name?.trim() || req.body.fullName?.trim(),
       mobile_number: req.body.mobileNumber,
       product: req.body.product || req.body.requirementType,
       loan_amount: req.body.loanAmount,
@@ -137,56 +90,24 @@ app.post('/api/leads', async (req, res) => {
       referral_code: req.body.referralCode
     };
 
-    // Validate required fields
-    if (!leadData.customer_name || leadData.customer_name.length < 2) {
-      return res.status(400).json({
-        success: false,
-        message: 'Customer name is required and must be at least 2 characters'
-      });
-    }
-
-    if (!leadData.mobile_number || !/^[6-9]\d{9}$/.test(leadData.mobile_number)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Mobile number must be a valid 10-digit Indian number'
-      });
-    }
-
-    if (!leadData.product) {
-      return res.status(400).json({
-        success: false,
-        message: 'Product/Requirement type is required'
-      });
-    }
-
-    if (!leadData.loan_amount || leadData.loan_amount <= 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Loan amount must be a positive number'
-      });
-    }
-
     const { data, error } = await supabase
       .from('leads')
       .insert(leadData)
       .select()
       .single();
 
-    if (error) {
-      console.error('Supabase error:', error);
-      throw error;
-    }
+    if (error) throw error;
 
-    // Format loan amount as Indian currency string
-    const formattedAmount = new Intl.NumberFormat('en-IN', {
-      maximumFractionDigits: 0
-    }).format(data.loan_amount) + '/-';
+    const formattedAmount =
+      new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(
+        data.loan_amount
+      ) + '/-';
 
     res.status(201).json({
       success: true,
       message: 'Lead added successfully',
       lead: {
-        customerName: data.customer_name,
+        full_name: data.customer_name,
         mobileNumber: data.mobile_number,
         leadId: data.lead_id,
         product: data.product,
@@ -194,28 +115,36 @@ app.post('/api/leads', async (req, res) => {
         leadStatus: data.lead_status
       }
     });
-
   } catch (error) {
     console.error('Error creating lead:', error);
-    
-    // Handle specific Supabase errors
-    if (error.code === '23505') { // Unique violation
-      return res.status(409).json({
-        success: false,
-        message: 'A lead with this mobile number already exists'
-      });
-    }
-    
-    if (error.code === '42P01') { // Undefined table
-      return res.status(500).json({
-        success: false,
-        message: 'Database table not found. Please ensure proper setup.'
-      });
-    }
 
     res.status(500).json({
       success: false,
       message: 'Failed to create lead. Please try again.',
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+});
+
+
+app.get('/api/getleads', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('leads')
+      .select('*')   // fetch all columns
+      .order('created_at', { ascending: false }); // optional: newest first
+
+    if (error) throw error;
+
+    res.json({
+      success: true,
+      leads: data
+    });
+  } catch (error) {
+    console.error('Error fetching leads:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch leads',
       details: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
@@ -231,7 +160,7 @@ app.get('/api/leads/:id', async (req, res) => {
       .single();
 
     if (error) throw error;
-    
+
     if (!data) {
       return res.status(404).json({
         success: false,
@@ -242,7 +171,7 @@ app.get('/api/leads/:id', async (req, res) => {
     res.json({
       success: true,
       lead: {
-        customerName: data.customer_name,
+        full_name: data.customer_name,
         mobileNumber: data.mobile_number,
         leadId: data.lead_id,
         product: data.product,
@@ -250,7 +179,6 @@ app.get('/api/leads/:id', async (req, res) => {
         leadStatus: data.lead_status
       }
     });
-
   } catch (error) {
     console.error('Error:', error);
     res.status(500).json({
@@ -264,12 +192,8 @@ app.get('/api/leads/:id', async (req, res) => {
 app.put('/api/leads/:id/status', async (req, res) => {
   try {
     const { status } = req.body;
-    
     if (!status) {
-      return res.status(400).json({
-        success: false,
-        message: 'Status is required'
-      });
+      return res.status(400).json({ success: false, message: 'Status is required' });
     }
 
     const { data, error } = await supabase
@@ -282,17 +206,14 @@ app.put('/api/leads/:id/status', async (req, res) => {
     if (error) throw error;
 
     if (!data) {
-      return res.status(404).json({
-        success: false,
-        message: 'Lead not found'
-      });
+      return res.status(404).json({ success: false, message: 'Lead not found' });
     }
 
     res.json({
       success: true,
       message: 'Lead status updated successfully',
       lead: {
-        customerName: data.customer_name,
+        full_name: data.customer_name,
         mobileNumber: data.mobile_number,
         leadId: data.lead_id,
         product: data.product,
@@ -300,13 +221,9 @@ app.put('/api/leads/:id/status', async (req, res) => {
         leadStatus: data.lead_status
       }
     });
-
   } catch (error) {
     console.error('Error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to update lead status'
-    });
+    res.status(500).json({ success: false, message: 'Failed to update lead status' });
   }
 });
 
@@ -318,14 +235,10 @@ app.get('/api/health', (req, res) => {
 // Error handling middleware
 app.use((error, req, res, next) => {
   console.error('Unhandled error:', error);
-  res.status(500).json({
-    success: false,
-    message: 'Internal server error'
-  });
+  res.status(500).json({ success: false, message: 'Internal server error' });
 });
 
 // Start server
-app.listen(PORT, async () => {
+app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
-  await initializeDatabase();
 });
