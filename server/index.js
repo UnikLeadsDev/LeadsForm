@@ -153,13 +153,22 @@ app.get('/api/getleads', async (req, res) => {
 // GET /api/leads/:id - Get lead by ID
 app.get('/api/leads/:id', async (req, res) => {
   try {
+    const leadId = req.params.id;
+
     const { data, error } = await supabase
       .from('leads')
-      .select('*')
-      .eq('lead_id', req.params.id)
+      .select('lead_id, full_name, mobile_number, product, loan_amount, lead_status')
+      .eq('lead_id', leadId)
       .single();
 
-    if (error) throw error;
+    if (error) {
+      console.error('Supabase error:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Database query failed',
+        error
+      });
+    }
 
     if (!data) {
       return res.status(404).json({
@@ -171,7 +180,7 @@ app.get('/api/leads/:id', async (req, res) => {
     res.json({
       success: true,
       lead: {
-        full_name: data.customer_name,
+        full_name: data.full_name,          // ✅ fixed column name
         mobileNumber: data.mobile_number,
         leadId: data.lead_id,
         product: data.product,
@@ -180,13 +189,14 @@ app.get('/api/leads/:id', async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Error:', error);
+    console.error('Server error:', error);
     res.status(500).json({
       success: false,
       message: 'Failed to retrieve lead'
     });
   }
 });
+
 
 // PUT /api/leads/:id/status - Update lead status
 app.put('/api/leads/:id/status', async (req, res) => {
